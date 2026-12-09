@@ -1,8 +1,45 @@
-# CPhix
+<p align="center">
+  <img src="assets/cphix-avatar.png" alt="CPhix" width="160">
+</p>
 
-**O Pix move o dinheiro. A Solana faz o dinheiro cumprir regras.**
+<h1 align="center">CPhix</h1>
 
-CPhix é um bot de Telegram e WhatsApp que divide a conta de um grupo e segura o dinheiro num cofre até todos pagarem.
+<p align="center">
+  Pix moves the money. Solana makes the money follow the rules.<br>
+  A Telegram and WhatsApp bot that splits a group bill and holds everyone's share in an escrow until the last person pays.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/TypeScript-Node%2022-3178C6?logo=typescript&logoColor=white" alt="TypeScript">
+  <img src="https://img.shields.io/badge/Solana-devnet-9945FF?logo=solana&logoColor=white" alt="Solana devnet">
+  <img src="https://img.shields.io/badge/Telegram-bot-26A5E4?logo=telegram&logoColor=white" alt="Telegram">
+  <img src="https://img.shields.io/badge/WhatsApp-Baileys-25D366?logo=whatsapp&logoColor=white" alt="WhatsApp">
+  <img src="https://img.shields.io/badge/tests-vitest-6E9F18?logo=vitest&logoColor=white" alt="vitest">
+  <img src="https://img.shields.io/badge/built%20at-WoHackathon-orange" alt="WoHackathon">
+</p>
+
+## What it is
+
+Splitting a bill in a group chat usually means one person pays up front and then chases everyone for weeks. In CPhix someone opens a split with `/rateio 120 churrasco 4 30m`, friends join and pay their share, and the money sits in an escrow on the Solana devnet. When the last person pays, the escrow releases the total to the organizer and the bot posts the Solana Explorer link and a receipt image read from the chain. If the deadline passes, the organizer either extends it or cancels and everyone who paid gets refunded.
+
+Pix and the BRL-to-token conversion are simulated. The deposits, releases and refunds are real devnet transactions you can check on the explorer.
+
+## How a split flows
+
+```mermaid
+flowchart LR
+  A["/rateio in the group"] --> B["Friends /participar"]
+  B --> C["Each one /simular_pix"]
+  C --> D[("Escrow on Solana devnet")]
+  D -->|everyone paid| E["Total released to organizer<br>+ explorer link + receipt"]
+  D -->|deadline passed| F{"/prorrogar or /cancelar"}
+  F -->|cancel| G["Refund to who paid"]
+  F -->|extend| C
+```
+
+Built at WoHackathon. The rest of this README is in Portuguese.
+
+---
 
 ## O problema
 
