@@ -14,6 +14,9 @@ export function buildService(): RateioService {
     throw new Error(`Faltam ${names} no .env. Rode: npx tsx scripts/setup-devnet.ts`);
   }
 
+  // Um valor inválido só estouraria na hora do primeiro pagamento.
+  if (!(config.brlPerToken > 0)) throw new Error("BRL_PER_TOKEN precisa ser um número maior que zero.");
+
   const db = new JsonStore<DB>(`${config.dataDir}/db.json`, { rateios: [], wallets: {} }, normalizeDb);
   const conn = new Connection(config.rpcUrl, "confirmed");
   const mint = new PublicKey(config.mintAddress);

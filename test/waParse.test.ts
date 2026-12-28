@@ -81,3 +81,14 @@ describe("parseIncoming", () => {
     expect(parseIncoming(m)?.userId).toBe(lid);
   });
 });
+
+describe("mensagens temporárias", () => {
+  it("lê o comando embrulhado em ephemeralMessage", () => {
+    const got = parseIncoming({
+      key: { remoteJid: "123@g.us", participant: "5511@s.whatsapp.net" },
+      pushName: "Ana",
+      message: { ephemeralMessage: { message: { extendedTextMessage: { text: "/status" } } } },
+    });
+    expect(got?.text).toBe("/status");
+  });
+});

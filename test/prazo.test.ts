@@ -85,8 +85,8 @@ describe("sem número de pessoas (como antes)", () => {
     const res = svc.create("g1", "u1", "Ana", "120 churrasco");
     expect(res.ok && res.rateio.expectedParticipants).toBeUndefined();
     expect(res.ok && res.rateio.deadline).toBeDefined();
-    expect(await say(svc, "/participar", "u2", "Bia")).toBe("Bia entrou. Cota atual: ~R$ 60,00 (2 pessoas). Pague com /simular_pix");
-    expect(await say(svc, "/participar", "u3", "Caio")).toBe("Caio entrou. Cota atual: ~R$ 40,00 (3 pessoas). Pague com /simular_pix");
+    expect(await say(svc, "/participar", "u2", "Bia")).toBe("Bia entrou. Cota atual: ~R$ 60,00 (2 pessoas). A divisão fecha no primeiro /simular_pix");
+    expect(await say(svc, "/participar", "u3", "Caio")).toBe("Caio entrou. Cota atual: ~R$ 40,00 (3 pessoas). A divisão fecha no primeiro /simular_pix");
   });
   it("a resposta do /rateio não menciona número de pessoas", async () => {
     const { svc } = setup();
