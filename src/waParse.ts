@@ -3,8 +3,10 @@ import type { Incoming } from "./commands";
 export type WAMessageLike = {
   key: { remoteJid?: string | null; participant?: string | null; fromMe?: boolean | null };
   pushName?: string | null;
-  message?: { conversation?: string | null; extendedTextMessage?: { text?: string | null } | null } | null;
+  message?: (WAContent & { ephemeralMessage?: { message?: WAContent | null } | null }) | null;
 };
+
+type WAContent = { conversation?: string | null; extendedTextMessage?: { text?: string | null } | null };
 
 // Função pura (sem importar o Baileys) para poder testar sem conexão.
 export const parseIncoming = (m: WAMessageLike): Incoming | null => {
@@ -12,7 +14,9 @@ export const parseIncoming = (m: WAMessageLike): Incoming | null => {
   // fromMe: o bot não responde a si mesmo; status@broadcast são os stories.
   if (!jid || m.key.fromMe || jid === "status@broadcast") return null;
 
-  const text = m.message?.conversation ?? m.message?.extendedTextMessage?.text;
+  // Em grupos com mensagens temporárias o texto vem embrulhado em ephemeralMessage.
+  const content = m.message?.ephemeralMessage?.message ?? m.message;
+  const text = content?.conversation ?? content?.extendedTextMessage?.text;
   if (!text) return null;
 
   const isGroup = jid.endsWith("@g.us");

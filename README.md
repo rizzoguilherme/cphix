@@ -10,6 +10,8 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/rizzoguilherme/cphix/actions/workflows/ci.yml"><img src="https://github.com/rizzoguilherme/cphix/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/TypeScript-Node%2022-3178C6?logo=typescript&logoColor=white" alt="TypeScript">
   <img src="https://img.shields.io/badge/Solana-devnet-9945FF?logo=solana&logoColor=white" alt="Solana devnet">
   <img src="https://img.shields.io/badge/Telegram-bot-26A5E4?logo=telegram&logoColor=white" alt="Telegram">
@@ -20,7 +22,7 @@
 
 ## What it is
 
-Splitting a bill in a group chat usually means one person pays up front and then chases everyone for weeks. In CPhix someone opens a split with `/rateio 120 churrasco 4 30m`, friends join and pay their share, and the money sits in an escrow on the Solana devnet. When the last person pays, the escrow releases the total to the organizer and the bot posts the Solana Explorer link and a receipt image read from the chain. If the deadline passes, the organizer either extends it or cancels and everyone who paid gets refunded.
+Splitting a bill in a group chat usually means one person pays up front and then chases everyone for weeks. In CPhix someone opens a split with `/rateio 120 churrasco 4 30m`, friends join and pay their share, and the money sits in an escrow on the Solana devnet. When the last person pays, the escrow releases the total to the organizer and the bot posts the Solana Explorer link and a receipt image read from the chain. If the split was opened without a head count, it closes at the first payment, so the escrow never holds more than the bill. If the deadline passes, the organizer either extends it or cancels and everyone who paid gets refunded.
 
 Pix and the BRL-to-token conversion are simulated. The deposits, releases and refunds are real devnet transactions you can check on the explorer.
 
@@ -48,7 +50,7 @@ Rachar a conta em grupo exige que alguém adiante o valor, cobre os outros por s
 ## O que o CPhix faz
 
 1. Alguém cria o rateio no grupo, por exemplo `/rateio 120 churrasco 4 30m`. Quem cria é o responsável.
-2. Os amigos entram com `/participar` (no Telegram, também pelo botão Participar). A divisão é igual e exata em centavos.
+2. Os amigos entram com `/participar` (no Telegram, também pelo botão Participar). A divisão é igual e exata em centavos. Se o rateio foi criado sem número de pessoas, a lista fecha no primeiro pagamento.
 3. Cada um paga a sua parte com `/simular_pix`. O Pix é simulado, e cada pessoa ganha uma carteira Solana criada pelo bot, sem precisar saber o que é Solana.
 4. O dinheiro fica retido num cofre (escrow) na Solana devnet até o último pagamento.
 5. Quando todos pagam, o cofre libera o total ao responsável. O bot envia o link do Solana Explorer e um comprovante em imagem, lido da própria rede.
@@ -59,7 +61,7 @@ Se o prazo acabar antes de todos pagarem, o responsável escolhe entre `/prorrog
 
 | Comando | O que faz |
 | --- | --- |
-| `/rateio <valor> <descrição> [pessoas] [prazo]` | Cria a conta. Ex.: `/rateio 120 churrasco 4 30m`. Prazo: `30m`, `2h` ou `1d` (padrão 60m). Sem o número de pessoas, a divisão é entre quem entrar. |
+| `/rateio <valor> <descrição> [pessoas] [prazo]` | Cria a conta. Ex.: `/rateio 120 churrasco 4 30m`. Prazo: `30m`, `2h` ou `1d` (padrão 60m). Sem o número de pessoas, a divisão é entre quem entrar até o primeiro pagamento (mínimo de 2). |
 | `/participar` | Entra no rateio aberto. |
 | `/simular_pix` | Paga a sua parte (Pix simulado). |
 | `/status` | Mostra quem já pagou, as vagas e o prazo. |
@@ -112,12 +114,13 @@ Telegram / WhatsApp
 
 ## Como rodar
 
-Requisitos: Node 22.
+Requisitos: Node 22.12 ou mais novo.
 
 ```bash
 npm install
 cp .env.example .env          # no Windows (PowerShell): Copy-Item .env.example .env
 npx tsx scripts/setup-devnet.ts   # cria a tesouraria e o token de teste; copie TREASURY_SECRET e MINT_ADDRESS para o .env
+                                  # se o airdrop falhar, peça SOL em https://faucet.solana.com e rode de novo
 ```
 
 1. Crie o bot no `@BotFather` (Telegram), desative o modo de privacidade com `/setprivacy` e coloque o token em `TELEGRAM_TOKEN`.
@@ -169,5 +172,10 @@ Para ver o comprovante da última liberação sem esperar o bot: `npx tsx script
 - O WhatsApp usa uma biblioteca não oficial (Baileys) e um número descartável. O bot só entra num grupo se o número estiver salvo nos contatos de quem cria o grupo.
 - O prazo é verificado quando alguém usa um comando; o bot não avisa sozinho que o prazo acabou.
 - O reembolso devolve tokens à carteira custodial de cada pessoa, não ao Pix.
-- Num rateio criado sem número de pessoas, o `/cancelar` depois de um pagamento é recusado, porque a cota muda a cada entrada.
+- Se a devnet demorar e a confirmação do depósito estourar o tempo, o pagamento não é registrado mesmo que a transação passe depois.
+- O `npm audit` ainda aponta alertas que vêm das bibliotecas da Solana e não têm correção compatível.
 - Um rateio por grupo, e valor máximo de R$ 10.000,00 por rateio.
+
+## Licença
+
+[MIT](LICENSE).

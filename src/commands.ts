@@ -26,7 +26,7 @@ const HELP = [
   "",
   "/rateio <valor> <descrição> [pessoas] [prazo]",
   "Cria a conta. Ex.: /rateio 120 churrasco 4 30m",
-  "(prazo: 30m, 2h ou 1d; padrão 60m. Sem o número de pessoas, divide entre quem entrar)",
+  "(prazo: 30m, 2h ou 1d; padrão 60m. Sem o número de pessoas, divide entre quem entrar até o primeiro pagamento)",
   "",
   "/participar",
   "Entra no rateio aberto.",
@@ -96,7 +96,7 @@ export async function handleMessage(
       const share = sharesCents(res.rateio).get(m.userId)!;
       const n = res.rateio.participants.length;
       if (res.rateio.expectedParticipants === undefined) {
-        return { text: `${m.name} entrou. Cota atual: ~${brl(share)} (${n} pessoas). Pague com /simular_pix` };
+        return { text: `${m.name} entrou. Cota atual: ~${brl(share)} (${n} pessoas). A divisão fecha no primeiro /simular_pix` };
       }
       return { text: `${m.name} entrou (${n} de ${splitCount(res.rateio)}). Sua cota: ~${brl(share)}. Pague com /simular_pix` };
     }

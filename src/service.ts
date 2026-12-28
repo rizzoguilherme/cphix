@@ -19,6 +19,7 @@ const MIN_DURATION_MS = 60_000;
 const MAX_DURATION_MS = 7 * 86_400_000;
 const MIN_PEOPLE = 2;
 const MAX_PEOPLE = 50;
+const WAIT_FOR_PEOPLE = "Espere pelo menos mais uma pessoa entrar com /participar antes de pagar.";
 const DURATION_RANGE = "O prazo deve ficar entre 1m e 7d. Exemplos: 30m, 2h, 1d.";
 export const EXPIRED_MSG =
   "O prazo deste rateio acabou. O responsável pode usar /prorrogar <prazo> (ex.: /prorrogar 30m) ou /cancelar (devolve o dinheiro a quem já pagou).";
@@ -53,7 +54,9 @@ export class RateioService {
     if (open) {
       // Vencido e sem nenhum pagamento: não há dinheiro a devolver, então não deixa o grupo preso
       // esperando o responsável. O rateio vencido é descartado e o novo toma o lugar.
-      if (!(isExpired(open, this.now()) && !open.participants.some((p) => p.paid))) {
+      // Com um pagamento ainda na fila (devnet lenta), o rateio não pode sumir: o depósito ficaria sem registro.
+      const nobodyPaid = !open.participants.some((p) => p.paid) && !this.queues.has(chatId);
+      if (!(isExpired(open, this.now()) && nobodyPaid)) {
         return { ok: false, error: "Já existe um rateio aberto neste chat." };
       }
       const cur = this.db.get();
@@ -173,7 +176,22 @@ export class RateioService {
 
     // Só deposita quem ainda não pagou: repetir o comando não cobra duas vezes.
     if (!me.paid) {
-      await this.escrow.deposit(r.id, sharesCents(r).get(userId)!);
+      // Sem número combinado, a divisão fecha no primeiro pagamento. Se alguém entrasse depois, a cota
+      // mudaria e o cofre receberia mais do que o total da conta.
+      const locking = r.expectedParticipants === undefined && !r.participants.some((p) => p.paid);
+      if (locking) {
+        // Sozinho, o responsável pagaria a si mesmo e o rateio fecharia antes de alguém entrar.
+        if (r.participants.length < MIN_PEOPLE) return { ok: false, error: WAIT_FOR_PEOPLE };
+        r = { ...r, expectedParticipants: r.participants.length };
+        saveRateio(this.db, r); // antes do depósito: /participar durante a espera já encontra a lista fechada
+      }
+      try {
+        await this.escrow.deposit(r.id, sharesCents(r).get(userId)!);
+      } catch (e) {
+        // Ninguém pagou: reabre a lista.
+        if (locking) saveRateio(this.db, { ...r, expectedParticipants: undefined });
+        throw e;
+      }
       // Relê depois do depósito: alguém pode ter entrado (/participar) enquanto a devnet respondia.
       r = markPaid(activeRateio(this.db, chatId) ?? r, userId);
       saveRateio(this.db, r);

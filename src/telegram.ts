@@ -32,7 +32,8 @@ export function startTelegram(svc: RateioService, token: string): void {
   };
 
   bot.on("message:text", async (ctx) => {
-    const reply = await handleMessage(svc, toIncoming(ctx, ctx.message.text));
+    // Com o nome do bot, "/rateio@OutroBot" num grupo com vários bots é ignorado.
+    const reply = await handleMessage(svc, toIncoming(ctx, ctx.message.text), { botUsername: ctx.me.username });
     if (reply) await send(ctx, reply);
   });
 

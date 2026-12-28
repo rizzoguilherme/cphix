@@ -31,7 +31,7 @@ export async function startWhatsApp(svc: RateioService, authDir: string): Promis
       }
       // Mostrar o código e esperar evita um loop de reconexão sem explicação.
       console.log(`Conexão do WhatsApp caiu (código ${code ?? "desconhecido"}). Reconectando em 3 s...`);
-      setTimeout(() => { void startWhatsApp(svc, authDir); }, 3000);
+      setTimeout(() => { startWhatsApp(svc, authDir).catch(console.error); }, 3000);
     }
   });
 
